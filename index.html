@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fermah Quiz - 40 Questions</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #0b0e1a, #141a30);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .quiz-card {
+            max-width: 820px;
+            width: 100%;
+            background: rgba(20, 26, 50, 0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 40px;
+            padding: 30px 32px 40px;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.7), 0 0 0 1px #2e3b70 inset;
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            border-bottom: 1px solid #29345a;
+            padding-bottom: 18px;
+            flex-wrap: wrap;
+        }
+        .logo-container {
+            width: 70px;
+            height: 70px;
+            border-radius: 20px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #5f73ff, #a56aff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 8px 18px -4px #3b4ad0;
+        }
+        .logo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .logo-container .logo-fallback {
+            font-size: 36px;
+            color: #fff;
+            font-weight: 700;
+            display: none;
+        }
+        .brand {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(to right, #d2ddff, #b0c0ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+        .brand small {
+            font-weight: 400;
+            font-size: 16px;
+            opacity: 0.6;
+            -webkit-text-fill-color: #8899ee;
+            margin-left: 6px;
+        }
+        .badge {
+            margin-left: auto;
+            background: #242d5a;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #bcc9ff;
+            border: 1px solid #3f4d82;
+        }
+        .badge i {
+            color: #6c7cff;
+            margin-right: 6px;
+        }
+        .badge .total-q {
+            color: #facc15;
+            font-weight: 700;
+        }
+        .info-bar {
+            display: flex;
+            justify-content: space-between;
+            background: #141c38;
+            padding: 10px 20px;
+            border-radius: 60px;
+            margin: 22px 0 20px;
+            border: 1px solid #29356b;
+        }
+        .q-counter {
+            font-weight: 600;
+            color: #bccaff;
+        }
+        .q-counter i {
+            margin-right: 8px;
+            color: #7386ff;
+        }
+        .score-live {
+            font-weight: 600;
+            color: #facc15;
+        }
+        .score-live i {
+            margin-right: 6px;
+        }
+        .question-area {
+            background: #121b37;
+            border-radius: 30px;
+            padding: 24px 26px 18px;
+            border: 1px solid #2b3870;
+        }
+        .q-text {
+            font-size: 22px;
+            font-weight: 600;
+            color: #edf3ff;
+            line-height: 1.4;
+            margin-bottom: 18px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .opt {
+            background: #1a2347;
+            padding: 14px 20px;
+            border-radius: 16px;
+            border: 1.5px solid #2c3a72;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #d2deff;
+            font-weight: 500;
+        }
+        .opt:hover:not(.locked) {
+            background: #252f5e;
+            border-color: #5a6edb;
+        }
+        .opt .letter {
+            width: 32px;
+            height: 32px;
+            background: #0f1632;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #9aafff;
+            flex-shrink: 0;
+        }
+        .opt.correct {
+            background: #1a6b3c;
+            border-color: #2ecc71;
+            box-shadow: 0 0 0 1px #2ecc71;
+            color: #fff;
+        }
+        .opt.correct .letter {
+            background: #0f4a2a;
+            color: #2ecc71;
+        }
+        .opt.correct i {
+            color: #2ecc71;
+        }
+        .opt.wrong {
+            background: #7a2a3a;
+            border-color: #e74c3c;
+            box-shadow: 0 0 0 1px #e74c3c;
+            color: #fff;
+        }
+        .opt.wrong .letter {
+            background: #4a1a2a;
+            color: #e74c3c;
+        }
+        .opt.wrong i {
+            color: #e74c3c;
+        }
+        .opt.locked {
+            cursor: default;
+            opacity: 0.85;
+        }
+        .opt.selected:not(.locked) {
+            background: #2a3a82;
+            border-color: #7386ff;
+            box-shadow: 0 0 0 2px #3c51b0;
+            color: #fff;
+        }
+        .opt.selected:not(.locked) .letter {
+            background: #1f2e72;
+            color: white;
+        }
+        .actions {
+            display: flex;
+            gap: 14px;
+            margin-top: 26px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            background: #1f2852;
+            border: none;
+            border-radius: 40px;
+            padding: 14px 28px;
+            font-weight: 700;
+            font-size: 16px;
+            color: #dae3ff;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            border: 1px solid #38478a;
+            flex: 1 1 auto;
+            justify-content: center;
+            transition: 0.2s;
+            box-shadow: 0 4px 0 #0b1128;
+        }
+        .btn-primary {
+            background: #4d61e0;
+            border-color: #6c7cff;
+            color: white;
+            box-shadow: 0 4px 0 #1a277a;
+        }
+        .btn-primary:hover {
+            background: #6073f7;
+            transform: scale(1.02);
+        }
+        .btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #0b1128;
+        }
+        .btn:disabled {
+            opacity: 0.4;
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #0b1128;
+            pointer-events: none;
+        }
+        .btn-success {
+            background: #27ae60;
+            border-color: #2ecc71;
+            color: white;
+            box-shadow: 0 4px 0 #1a6b3c;
+        }
+        .btn-success:hover {
+            background: #2ecc71;
+            transform: scale(1.02);
+        }
+        .result-box {
+            background: #121b37;
+            border-radius: 30px;
+            padding: 28px 20px;
+            text-align: center;
+            border: 1px solid #3b4a88;
+            margin-top: 20px;
+        }
+        .result-box h2 {
+            font-size: 32px;
+            background: linear-gradient(to right, #facc15, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .result-box p {
+            color: #c2cef5;
+            margin: 8px 0 14px;
+            font-size: 18px;
+        }
+        .restart {
+            background: #1f2852;
+            border: 1px solid #4b5da0;
+            padding: 12px 34px;
+            border-radius: 40px;
+            color: #dae3ff;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            transition: 0.2s;
+        }
+        .restart:hover {
+            background: #2c3870;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .footer {
+            margin-top: 22px;
+            text-align: center;
+            font-size: 13px;
+            opacity: 0.4;
+            color: #7c8bcb;
+            letter-spacing: 0.5px;
+        }
+        @media (max-width: 550px) {
+            .quiz-card { padding: 20px; }
+            .q-text { font-size: 19px; }
+            .btn { padding: 12px 16px; font-size: 14px; }
+            .brand { font-size: 22px; }
+            .badge { font-size: 12px; padding: 4px 12px; }
+            .logo-container { width: 55px; height: 55px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-card">
+    <!-- HEADER -->
+    <div class="header">
+        <div class="logo-container">
+            <img src="https://i.ibb.co/nNj2CZKL/logo.png" alt="Fermah Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="logo-fallback">⚡</div>
+        </div>
+        <div class="brand">Fermah <small>quiz</small></div>
+        <div class="badge"><i class="fas fa-check-circle"></i> <span class="total-q">40</span> Q</div>
+    </div>
+
+    <!-- INFO BAR -->
+    <div class="info-bar">
+        <span class="q-counter"><i class="fas fa-question-circle"></i> <span id="currentQ">1</span>/40</span>
+        <span class="score-live"><i class="fas fa-star"></i> <span id="liveScore">0</span></span>
+    </div>
+
+    <!-- QUESTION -->
+    <div id="questionContainer">
+        <div class="question-area">
+            <div class="q-text" id="questionText"></div>
+            <div class="options" id="optionsContainer"></div>
+        </div>
+        <div class="actions">
+            <button class="btn" id="prevBtn" disabled><i class="fas fa-arrow-left"></i> Previous</button>
+            <button class="btn btn-primary" id="nextBtn"><i class="fas fa-arrow-right"></i> Next</button>
+            <button class="btn btn-success" id="finishBtn"><i class="fas fa-flag-checkered"></i> Finish</button>
+        </div>
+    </div>
+
+    <!-- RESULT -->
+    <div id="resultContainer" class="result-box hidden">
+        <h2><i class="fas fa-trophy"></i> <span id="finalScore">0</span>/40</h2>
+        <p id="resultMessage">Excellent!</p>
+        <button class="restart" id="restartBtn"><i class="fas fa-rotate-right"></i> Restart Quiz</button>
+    </div>
+    <div class="footer">⚡ async compute • zero-knowledge • web3</div>
+</div>
+
+<!-- FontAwesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+<script>
+    // ============================================================
+    // 40 QUESTIONS
+    // ============================================================
+    var questions = [
+        { q: "1. What is Fermah primarily building?", opts: ["A. Crypto Wallet", "B. Async Compute Infrastructure ✅", "C. NFT Marketplace", "D. Blockchain Explorer"], ans: 1 },
+        { q: "2. What is Fermah's official slogan?", opts: ["A. Build the Future", "B. Zero Limits", "C. The last human bottleneck in crypto. Solved. ✅", "D. Compute Faster"], ans: 2 },
+        { q: "3. Which technology is central to Fermah's infrastructure?", opts: ["A. Machine Learning", "B. Zero-Knowledge Proofs ✅", "C. Cloud Storage", "D. IoT"], ans: 1 },
+        { q: "4. What is the purpose of Async Compute?", opts: ["A. Faster NFT Trading", "B. Heavy Computation for Web3 ✅", "C. Wallet Recovery", "D. Token Swaps"], ans: 1 },
+        { q: "5. Which Fermah product is a Universal Proof Marketplace?", opts: ["A. Marina", "B. Kernel", "C. Froben ✅", "D. Flashcast"], ans: 2 },
+        { q: "6. Flashcast Social is mainly a:", opts: ["A. Crypto Exchange", "B. Decentralized Social Protocol ✅", "C. NFT Marketplace", "D. Wallet"], ans: 1 },
+        { q: "7. Fermah mainly serves which ecosystem?", opts: ["A. Web2", "B. Gaming Only", "C. Web3 ✅", "D. Banking"], ans: 2 },
+        { q: "8. What does Fermah Kernel enable?", opts: ["A. Autonomous Protocol Execution ✅", "B. NFT Minting", "C. Token Bridging", "D. Wallet Backup"], ans: 0 },
+        { q: "9. Marina is designed for:", opts: ["A. Privacy-preserving data infrastructure ✅", "B. Crypto Mining", "C. Staking", "D. Exchange Trading"], ans: 0 },
+        { q: "10. Which statement best describes Fermah?", opts: ["A. A decentralized compute infrastructure for Web3 ✅", "B. A centralized exchange", "C. An NFT marketplace", "D. A Layer-1 blockchain"], ans: 0 },
+        { q: "11. What is the primary goal of Fermah?", opts: ["A. Build a centralized exchange", "B. Eliminate blockchain compute bottlenecks ✅", "C. Create NFTs", "D. Launch a stablecoin"], ans: 1 },
+        { q: "12. What type of infrastructure does Fermah provide?", opts: ["A. Social Media Infrastructure", "B. Decentralized Compute Infrastructure ✅", "C. Banking Infrastructure", "D. Payment Gateway"], ans: 1 },
+        { q: "13. Which users benefit most from Fermah?", opts: ["A. Mobile Gamers", "B. Web3 Developers ✅", "C. Video Editors", "D. Music Producers"], ans: 1 },
+        { q: "14. What does Zero-Knowledge Proof technology mainly improve?", opts: ["A. Camera Quality", "B. Privacy and Verification ✅", "C. Phone Battery", "D. Internet Speed"], ans: 1 },
+        { q: "15. Fermah's infrastructure is designed to be:", opts: ["A. Offline", "B. Manual", "C. Programmable ✅", "D. Centralized"], ans: 2 },
+        { q: "16. What is one key benefit of Async Compute?", opts: ["A. Faster Blockchain Computation ✅", "B. More Advertisements", "C. Unlimited Storage", "D. Free Internet"], ans: 0 },
+        { q: "17. Which product is associated with proof requests and proof generation?", opts: ["A. Froben ✅", "B. Wallet", "C. Browser", "D. Validator"], ans: 0 },
+        { q: "18. Fermah helps developers build:", opts: ["A. Traditional Web2 Websites", "B. Privacy-preserving Web3 Applications ✅", "C. Desktop Games", "D. Email Services"], ans: 1 },
+        { q: "19. Fermah mainly focuses on solving:", opts: ["A. Mobile Gaming", "B. Blockchain Compute Bottlenecks ✅", "C. Video Streaming", "D. Banking Systems"], ans: 1 },
+        { q: "20. Which statement best matches Fermah's vision?", opts: ["A. Build a centralized cloud", "B. Make blockchain computation efficient and programmable ✅", "C. Create social media ads", "D. Sell mining hardware"], ans: 1 },
+        { q: "21. What is the purpose of the Universal Proof Marketplace?", opts: ["A. Buy NFTs", "B. Connect proof requests with compute providers ✅", "C. Store cryptocurrencies", "D. Create wallets"], ans: 1 },
+        { q: "22. Fermah is closely associated with which cryptographic technology?", opts: ["A. SHA-256", "B. Zero-Knowledge Proofs ✅", "C. RSA", "D. AES"], ans: 1 },
+        { q: "23. Which of the following is NOT a Fermah product?", opts: ["A. Froben", "B. Marina", "C. Flashcast", "D. MetaMask ✅"], ans: 3 },
+        { q: "24. What is a major benefit of decentralized compute infrastructure?", opts: ["A. Reduced scalability", "B. Distributed computation ✅", "C. Centralized control", "D. Slower execution"], ans: 1 },
+        { q: "25. Fermah infrastructure is mainly designed for:", opts: ["A. Web3 Applications ✅", "B. Video Streaming", "C. Online Shopping", "D. Music Production"], ans: 0 },
+        { q: "26. Which feature is important in Fermah's architecture?", opts: ["A. Programmable Compute ✅", "B. Printed Documents", "C. Manual Processing", "D. Offline Servers"], ans: 0 },
+        { q: "27. Zero-Knowledge Proofs allow users to:", opts: ["A. Reveal all personal information", "B. Prove information without revealing the secret ✅", "C. Increase gas fees", "D. Disable encryption"], ans: 1 },
+        { q: "28. Fermah's solutions are mainly intended to improve:", opts: ["A. Blockchain Compute Efficiency ✅", "B. Camera Resolution", "C. Phone Performance", "D. Social Media Followers"], ans: 0 },
+        { q: "29. Which statement best describes Async Compute?", opts: ["A. It executes complex workloads more efficiently for Web3 ✅", "B. It mines Bitcoin", "C. It creates NFTs", "D. It stores private keys"], ans: 0 },
+        { q: "30. Why is privacy important in Zero-Knowledge systems?", opts: ["A. To reduce internet speed", "B. To verify information without exposing sensitive data ✅", "C. To increase storage costs", "D. To disable encryption"], ans: 1 },
+        { q: "31. Which Fermah product focuses on autonomous protocol execution?", opts: ["A. Flashcast", "B. Marina", "C. Fermah Kernel ✅", "D. Froben"], ans: 2 },
+        { q: "32. Fermah aims to reduce dependence on:", opts: ["A. Human Triggers ✅", "B. Mobile Phones", "C. Gaming PCs", "D. Cloud Storage"], ans: 0 },
+        { q: "33. Which area benefits the most from Fermah's compute infrastructure?", opts: ["A. Blockchain Applications ✅", "B. Video Editing", "C. Music Streaming", "D. Web Browsing"], ans: 0 },
+        { q: "34. Which concept is most closely associated with privacy-preserving computation?", opts: ["A. Zero-Knowledge Proofs ✅", "B. Cookies", "C. Bluetooth", "D. DNS"], ans: 0 },
+        { q: "35. What is one of Fermah's main objectives?", opts: ["A. Improve blockchain computation efficiency ✅", "B. Replace smartphones", "C. Build search engines", "D. Create operating systems"], ans: 0 },
+        { q: "36. Fermah primarily targets:", opts: ["A. Web3 Developers ✅", "B. Graphic Designers", "C. Gamers", "D. Bank Managers"], ans: 0 },
+        { q: "37. Which of these best represents Fermah's infrastructure?", opts: ["A. Decentralized Compute Network ✅", "B. Social Media Platform", "C. Centralized Database", "D. NFT Collection"], ans: 0 },
+        { q: "38. Fermah's solutions are designed to be:", opts: ["A. Scalable and Programmable ✅", "B. Offline Only", "C. Manual Only", "D. Hardware Locked"], ans: 0 },
+        { q: "39. Which of the following is a key value provided by Fermah?", opts: ["A. Efficient Proof Generation and Verification ✅", "B. Unlimited Token Supply", "C. Free Mobile Data", "D. Centralized Identity Storage"], ans: 0 },
+        { q: "40. Which statement best summarizes Fermah?", opts: ["A. A decentralized compute infrastructure that powers the next generation of Web3 applications ✅", "B. A cryptocurrency exchange", "C. An NFT marketplace", "D. A centralized cloud storage platform"], ans: 0 }
+    ];
+
+    // ============================================================
+    // CORE LOGIC
+    // ============================================================
+    var current = 0;
+    var total = questions.length;
+    var answers = new Array(total).fill(-1);
+    var locked = new Array(total).fill(false);
+    var submitted = false;
+
+    var qText = document.getElementById('questionText');
+    var optsDiv = document.getElementById('optionsContainer');
+    var currentQSpan = document.getElementById('currentQ');
+    var liveScoreSpan = document.getElementById('liveScore');
+    var prevBtn = document.getElementById('prevBtn');
+    var nextBtn = document.getElementById('nextBtn');
+    var finishBtn = document.getElementById('finishBtn');
+    var restartBtn = document.getElementById('restartBtn');
+    var qContainer = document.getElementById('questionContainer');
+    var resultContainer = document.getElementById('resultContainer');
+    var finalScoreSpan = document.getElementById('finalScore');
+    var resultMsg = document.getElementById('resultMessage');
+
+    function updateScore() {
+        var c = 0;
+        for (var i = 0; i < total; i++) {
+            if (answers[i] === questions[i].ans) c++;
+        }
+        liveScoreSpan.textContent = c;
+    }
+
+    function render() {
+        if (submitted) return;
+        var q = questions[current];
+        qText.textContent = q.q;
+        var letters = ['A', 'B', 'C', 'D'];
+        var html = '';
+        var selected = answers[current];
+        var isLocked = locked[current];
+
+        for (var i = 0; i < q.opts.length; i++) {
+            var clean = q.opts[i].replace(/✅/g, '').trim();
+            var classes = 'opt';
+            var icon = '';
+
+            if (isLocked) {
+                classes += ' locked';
+                if (i === q.ans) {
+                    classes += ' correct';
+                    icon = '<i class="fas fa-check-circle"></i>';
+                } else if (i === selected && i !== q.ans) {
+                    classes += ' wrong';
+                    icon = '<i class="fas fa-times-circle"></i>';
+                }
+            } else {
+                if (i === selected) {
+                    classes += ' selected';
+                    icon = '<i class="fas fa-check-circle"></i>';
+                }
+            }
+
+            html += '<div class="' + classes + '" data-idx="' + i + '">' +
+                '<span class="letter">' + letters[i] + '</span>' +
+                '<span>' + clean + '</span>' +
+                icon +
+                '</div>';
+        }
+
+        optsDiv.innerHTML = html;
+        currentQSpan.textContent = current + 1;
+        prevBtn.disabled = (current === 0);
+
+        if (current === total - 1) {
+            nextBtn.innerHTML = '<i class="fas fa-arrow-right"></i> Last';
+        } else {
+            nextBtn.innerHTML = '<i class="fas fa-arrow-right"></i> Next';
+        }
+
+        if (!isLocked) {
+            var optElements = document.querySelectorAll('.opt');
+            for (var j = 0; j < optElements.length; j++) {
+                (function(el) {
+                    el.addEventListener('click', function() {
+                        if (submitted || locked[current]) return;
+                        var idx = parseInt(this.dataset.idx);
+                        answers[current] = idx;
+                        locked[current] = true;
+                        render();
+                        updateScore();
+                    });
+                })(optElements[j]);
+            }
+        }
+        updateScore();
+    }
+
+    function goNext() {
+        if (submitted) return;
+        if (current < total - 1) {
+            current++;
+            render();
+        }
+    }
+
+    function goPrev() {
+        if (submitted) return;
+        if (current > 0) {
+            current--;
+            render();
+        }
+    }
+
+    function finishQuiz() {
+        if (submitted) return;
+        var allAnswered = true;
+        for (var i = 0; i < total; i++) {
+            if (answers[i] === -1) {
+                allAnswered = false;
+                break;
+            }
+        }
+        if (!allAnswered) {
+            if (!confirm("⚠️ You haven't answered all questions! Do you still want to submit?")) {
+                return;
+            }
+        }
+        var c = 0;
+        for (var j = 0; j < total; j++) {
+            if (answers[j] === questions[j].ans) c++;
+        }
+        finalScoreSpan.textContent = c;
+
+        var msg = '';
+        if (c === total) msg = '🌟 Perfect! You are a Fermah expert!';
+        else if (c >= total * 0.85) msg = '🔥 Excellent! You know Fermah very well.';
+        else if (c >= total * 0.65) msg = '👍 Good job! Solid understanding.';
+        else if (c >= total * 0.4) msg = '📖 Not bad, but review Fermah materials.';
+        else msg = '💡 Try again! Explore the Fermah ecosystem.';
+        resultMsg.textContent = msg;
+
+        qContainer.classList.add('hidden');
+        resultContainer.classList.remove('hidden');
+        submitted = true;
+    }
+
+    function restart() {
+        answers = new Array(total).fill(-1);
+        locked = new Array(total).fill(false);
+        current = 0;
+        submitted = false;
+        qContainer.classList.remove('hidden');
+        resultContainer.classList.add('hidden');
+        liveScoreSpan.textContent = '0';
+        render();
+    }
+
+    prevBtn.addEventListener('click', goPrev);
+    nextBtn.addEventListener('click', goNext);
+    finishBtn.addEventListener('click', finishQuiz);
+    restartBtn.addEventListener('click', restart);
+
+    // Start
+    render();
+</script>
+</body>
+</html>
